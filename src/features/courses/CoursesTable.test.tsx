@@ -36,3 +36,37 @@ describe('CoursesTable', () => {
     expect(await screen.findByText(/no courses available/i)).toBeInTheDocument();
   });
 });
+
+describe('CoursesTable registration', () => {
+  const sampleRow = { data: [{ code: 'CSC336', title: 'Mobile', enrolled: 12, capacity: 40 }], meta: { page: 1, totalPages: 1 } };
+
+  async function registerWith(registerReply: () => Promise<Response>) {
+    jest.spyOn(global, 'fetch').mockImplementation((input) =>
+      String(input).startsWith('/api/register') ? registerReply() : Promise.resolve(jsonResponse(sampleRow)),
+    );
+    const user = userEvent.setup();
+    render(<CoursesTable />, { wrapper: makeWrapper() });
+    await user.click(await screen.findByRole('button', { name: /register/i }));
+  }
+
+  test('success: announces the registration', async () => {
+    await registerWith(async () => jsonResponse({ ok: true }));
+    expect(await screen.findByRole('status')).toHaveTextContent('Registered for CSC336');
+  });
+
+  test('failure: course full is explained', async () => {
+    await registerWith(async () => jsonResponse({ error: 'COURSE_FULL' }, 409));
+    expect(await screen.findByText('This course is full.')).toBeInTheDocument();
+  });
+
+  test('failure: signed-out user is asked to sign in', async () => {
+    await registerWith(async () => jsonResponse({ error: 'UNAUTHENTICATED' }, 401));
+    expect(await screen.findByText('Please sign in first.')).toBeInTheDocument();
+  });
+
+  test('failure: network error is reported and the button recovers', async () => {
+    await registerWith(() => Promise.reject(new Error('offline')));
+    expect(await screen.findByText(/network error/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /register/i })).toBeEnabled();
+  });
+});

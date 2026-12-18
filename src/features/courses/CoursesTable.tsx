@@ -14,7 +14,7 @@ const MESSAGES: Record<string, string> = {
 export default function CoursesTable() {
   const { data, isPending, isError, refetch } = useCourses(1);
   const qc = useQueryClient();
-  const [status, setStatus] = useState('');
+  const [status, setStatus] = useState<{ text: string; ok: boolean } | null>(null);
   const [busy, setBusy] = useState(false);
 
   async function register(code: string) {
@@ -26,29 +26,40 @@ export default function CoursesTable() {
         body: JSON.stringify({ code }),
       });
       const body = await res.json();
-      setStatus(res.ok ? `Registered for ${code}` : (MESSAGES[body.error] ?? 'Registration failed.'));
+      setStatus({ ok: res.ok, text: res.ok ? `Registered for ${code}` : (MESSAGES[body.error] ?? 'Registration failed.') });
       if (res.ok) await qc.invalidateQueries({ queryKey: ['courses'] });
     } catch {
-      setStatus('Network error. Please try again.');
+      setStatus({ ok: false, text: 'Network error. Please try again.' });
     } finally {
       setBusy(false);
     }
   }
 
   let body: React.ReactNode;
-  if (isPending) body = <p>Loading courses…</p>;
+  if (isPending)
+    body = (
+      <div aria-busy="true">
+        <p>Loading courses…</p>
+        <div className="skeleton" aria-hidden="true">
+          <span />
+          <span />
+          <span />
+        </div>
+      </div>
+    );
   else if (isError)
     body = (
-      <div role="alert">
+      <div role="alert" className="alert">
         <p>Could not load courses.</p>
         <button type="button" onClick={() => refetch()}>
           Retry
         </button>
       </div>
     );
-  else if (data.data.length === 0) body = <p>No courses available.</p>;
+  else if (data.data.length === 0) body = <p className="empty">No courses available.</p>;
   else
     body = (
+      <div className="table-wrap">
       <table>
         <caption>Open courses</caption>
         <thead>
@@ -65,12 +76,15 @@ export default function CoursesTable() {
           ))}
         </tbody>
       </table>
+      </div>
     );
 
   return (
-    <>
+    <div className="card">
       {body}
-      <p role="status">{status}</p>
-    </>
+      <p role="status" className={`status ${status ? (status.ok ? 'status--ok' : 'status--error') : ''}`}>
+        {status?.text}
+      </p>
+    </div>
   );
 }
