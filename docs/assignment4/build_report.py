@@ -1,7 +1,7 @@
 """Builds A4_fa23-bcs-016.pdf.  Usage: python docs/assignment4/build_report.py
 
 Optional files in docs/assignment4/evidence/ are picked up automatically:
-  devtools-before.png, devtools-live-after.png   DevTools Network tab screenshots
+  devtool-before.jpeg, devtools-live-after.png   DevTools Network tab screenshots
   live-headers-after.txt                          curl -sSI of the redeployed site
 """
 from pathlib import Path
@@ -16,7 +16,7 @@ from reportlab.lib.utils import ImageReader
 from reportlab.platypus import (CondPageBreak, Image, PageBreak, Paragraph, Preformatted,
                                 KeepTogether, SimpleDocTemplate, Spacer, Table, TableStyle)
 
-NAME, REG, SECTION = "Amna Bibi", "FA23-BCS-016", ""
+NAME, REG, SECTION = "Amna Bibi", "FA23-BCS-016", "BCS-7A"
 LIVE = "https://crs-web-sepia.vercel.app/"
 REPO = "https://github.com/amna1475/crs-web/tree/assignment4-security"
 
@@ -141,7 +141,7 @@ P("A Next.js application is not only a frontend. The same project renders in the
   "exposes HTTP endpoints through Route Handlers and Server Actions. Code that looks like one program therefore crosses "
   "a trust boundary: everything sent to the browser is public, and everything received from it is untrusted. A mistake on "
   "either side can leak secrets, expose other users' data or let an attacker act as someone else.")
-P("This report covers nine concerns (Part A) and then applies five mitigations to CRS Web, a course registration system "
+P("This report covers nine concerns (Part A) and then applies six mitigations to CRS Web, a course registration system "
   "built with Next.js 15 (App Router), React 19 and TypeScript and deployed on Vercel (Part B). CRS Web uses an "
   "in-memory demo data store, so the findings concern the application layer and not a database. Code in Part A "
   "illustrates each mistake; Part B states which of them were actually present.")
@@ -378,7 +378,7 @@ keep = lambda l: l.split(":")[0].lower() not in {"date", "connection", "keep-ali
 pair("headers-before.txt", "headers-after.txt",
      "Figure 1. Before: /login headers (local build). X-Powered-By present, no security headers.",
      "Figure 2. After: six security headers sent, X-Powered-By gone (local build).", keep)
-screenshot("devtools-before.png", "Figure 3. Before: DevTools Network tab on the live site.",
+screenshot("devtool-before.jpeg", "Figure 3. Before: DevTools Network tab on the live site.",
            f"Before redeploying: open {LIVE}login, press F12, Network, reload, click the 'login' request, screenshot Headers.")
 screenshot("devtools-live-after.png", "Figure 4. After redeployment: DevTools Network tab on the live Vercel URL.",
            "After redeploying: repeat the same steps and screenshot the new response headers.")
@@ -450,6 +450,15 @@ pair("forge-before.txt", "forge-after.txt",
      "Figure 16. After (secret unset): the forged cookie is redirected to /login (307).")
 P("<b>Remaining limit.</b> A weak secret can still be guessed, and a stolen token stays valid until it expires.")
 
+H("4.6 Login required for courses", h2)
+P("<b>Problem.</b> Clicking the Courses tab while signed out opened the course list. Only the dashboard checked the "
+  "session, and <font name='Courier'>/api/courses</font> answered anyone.")
+P("<b>Change.</b> The page redirects to <font name='Courier'>/login</font> and the Route Handler checks the session "
+  "itself and returns 401, so the data is protected even if the page is bypassed.")
+pair("access-before.txt", "access-after.txt", "Figure 17. Before (live site): courses open without a cookie.",
+     "Figure 18. After (local build): 307 redirect for the page, 401 for the API.")
+P("<b>Remaining limit.</b> The home page still shows the public course and seat totals.")
+
 # ---------------------------------------------------------------- conclusion
 H("5. Conclusion")
 P("The two concerns I consider most important are <b>authorization</b> and <b>the server and client boundary</b> "
@@ -488,5 +497,5 @@ def footer(canvas, doc):
 
 
 SimpleDocTemplate(str(OUT), pagesize=A4, leftMargin=2 * cm, rightMargin=2 * cm, topMargin=1.4 * cm,
-                  bottomMargin=1.6 * cm, title="Assignment 4", author=NAME).build(story, onLaterPages=footer)
+                  bottomMargin=1.6 * cm, title="Assignment 4", author=NAME).build(list(story), onLaterPages=footer)
 print(OUT)

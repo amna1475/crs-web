@@ -1,0 +1,4 @@
+$ curl (no cookie) against the live site
+GET /courses -> HTTP 200
+GET /api/courses -> HTTP 200
+GET /dashboard -> HTTP 307

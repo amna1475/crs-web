@@ -43,6 +43,7 @@ test('dashboard redirects to /login when signed out', async ({ page }) => {
 });
 
 test('a full course cannot be registered for', async ({ page }) => {
+  await signIn(page);
   await page.goto('/courses');
   const row = page.getByRole('row', { name: /CSC337/ });
   await expect(row.getByText('0 seats left')).toBeVisible();
@@ -59,10 +60,12 @@ test('registering twice shows an already-registered message', async ({ page }) =
   await expect(page.getByRole('status')).toContainText(/already registered/i);
 });
 
-test('registering while signed out asks the user to sign in', async ({ page }) => {
-  await page.goto('/courses');
-  await page.getByRole('row', { name: /CSC336/ }).getByRole('button', { name: /register/i }).click();
-  await expect(page.getByRole('status')).toContainText(/sign in first/i);
+test('courses cannot be reached while signed out', async ({ page, request }) => {
+  await page.goto('/login');
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Courses' }).click();
+  await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible();
+  await expect(page.getByRole('table')).toHaveCount(0);
+  expect((await request.get('/api/courses')).status()).toBe(401);
 });
 
 test('sign out returns to /login and protects the dashboard again', async ({ page }) => {
@@ -74,6 +77,7 @@ test('sign out returns to /login and protects the dashboard again', async ({ pag
 });
 
 test('navigation marks the current page', async ({ page }) => {
+  await signIn(page);
   await page.goto('/courses');
   await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Courses' })).toHaveAttribute('aria-current', 'page');
 });

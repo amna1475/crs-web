@@ -45,6 +45,11 @@ console.log(process.argv[1]==='before'?b+'.'+h(e):b+'.'+x+'.'+h(e+'.'+x))" "$P")
   post /api/auth/login 'not json'
 } >"$E/validation-login-$P.txt"
 
+[ "$P" = after ] && {
+  echo '$ curl (no cookie) against the local build'
+  for p in /courses /api/courses /dashboard; do curl -s -o /dev/null -w "GET $p -> HTTP %{http_code}\n" $B$p; done
+} >"$E/access-$P.txt"
+
 # The register tests need a working login, so restart with a throwaway secret
 start evidence-only-secret
 

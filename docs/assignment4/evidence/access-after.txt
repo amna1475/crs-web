@@ -1,0 +1,4 @@
+$ curl (no cookie) against the local build
+GET /courses -> HTTP 307
+GET /api/courses -> HTTP 401
+GET /dashboard -> HTTP 307
