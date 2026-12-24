@@ -24,7 +24,7 @@ test('wrong password shows an error and stays on /login', async ({ page }) => {
   await page.getByLabel('Password').fill('not-the-password');
   await page.getByRole('button', { name: 'Sign in' }).click();
 
-  await expect(page.getByRole('alert')).toContainText(/invalid email or password/i);
+  await expect(page.getByRole('main').getByRole('alert')).toContainText(/invalid email or password/i);
   await expect(page).toHaveURL(/\/login/);
 });
 

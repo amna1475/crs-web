@@ -20,6 +20,7 @@ export default function LoginPage() {
         body: JSON.stringify({ email: form.get('email'), password: form.get('password') }),
       });
       if (res.ok) router.push('/dashboard');
+      else if (res.status === 429) setError('Too many attempts. Please wait a minute and try again.');
       else setError('Invalid email or password.');
     } catch {
       setError('Network error. Please try again.');

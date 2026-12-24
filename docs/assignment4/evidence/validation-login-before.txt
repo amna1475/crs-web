@@ -1,0 +1,11 @@
+$ curl -i -X POST /api/auth/login -d 'null'
+HTTP/1.1 500 Internal Server Error
+
+$ curl -i -X POST /api/auth/login -d '{"email":{"a":1},"password":123,"isAdmin":true}'
+HTTP/1.1 401 Unauthorized
+{"error":"INVALID_CREDENTIALS"}
+
+$ curl -i -X POST /api/auth/login -d 'not json'
+HTTP/1.1 401 Unauthorized
+{"error":"INVALID_CREDENTIALS"}
+

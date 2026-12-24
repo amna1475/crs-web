@@ -1,0 +1,12 @@
+$ curl -i -X POST /api/register -d 'null'  -H 'Cookie: crs_session=<token>'
+HTTP/1.1 400 Bad Request
+{"error":"INVALID_INPUT"}
+
+$ curl -i -X POST /api/register -d '{"code":["CSC336"],"role":"admin"}'  -H 'Cookie: crs_session=<token>'
+HTTP/1.1 400 Bad Request
+{"error":"INVALID_INPUT"}
+
+$ curl -i -X POST /api/register -d '{"code":"CSC336"}'
+HTTP/1.1 401 Unauthorized
+{"error":"UNAUTHENTICATED"}
+

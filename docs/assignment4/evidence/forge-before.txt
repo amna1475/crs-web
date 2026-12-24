@@ -1,0 +1,3 @@
+$ curl /dashboard -H 'Cookie: crs_session=<forged with the public fallback secret>'
+HTTP 200
+Signed in as ali@example.com.

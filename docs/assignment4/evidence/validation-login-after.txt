@@ -1,0 +1,12 @@
+$ curl -i -X POST /api/auth/login -d 'null'
+HTTP/1.1 400 Bad Request
+{"error":"INVALID_INPUT"}
+
+$ curl -i -X POST /api/auth/login -d '{"email":{"a":1},"password":123,"isAdmin":true}'
+HTTP/1.1 400 Bad Request
+{"error":"INVALID_INPUT"}
+
+$ curl -i -X POST /api/auth/login -d 'not json'
+HTTP/1.1 400 Bad Request
+{"error":"INVALID_INPUT"}
+
